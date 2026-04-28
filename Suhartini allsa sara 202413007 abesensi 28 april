@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>Manajemen Mahasiswa</title>
+
+<style>
+/* Reset default */
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+  font-family:sans-serif
+}
+
+/* Background utama */
+body{
+  background:linear-gradient(135deg,#689b9b,#d8d6d6);
+  display:flex;
+  justify-content:center;
+  padding:30px;
+}
+
+/* Card / kotak utama */
+.card{
+  width:900px;
+  background:linear-gradient(135deg,#998d96,#6166ad);
+  padding:25px;
+  border-radius:20px;
+  color:rgb(221, 215, 215);
+}
+
+/* Judul */
+h2{
+  margin-bottom:15px
+}
+
+/* Layout form (2 kolom) */
+.form-group{
+  display:flex;
+  gap:10px;
+  margin:10px 0;
+}
+
+/* Input & select */
+input,select{
+  flex:1;
+  padding:10px;
+  border:none;
+  border-radius:8px;
+  background:#000;
+  color:#999;
+}
+
+/* Tombol simpan */
+button{
+  padding:10px 15px;
+  border:none;
+  border-radius:10px;
+  background:#00e676;
+  cursor:pointer;
+  margin-top:10px;
+}
+
+/* Input search */
+.search{
+  width:100%;
+  margin:15px 0;
+}
+
+/* Tabel */
+table{
+  width:100%;
+  margin-top:10px;
+  border-collapse:collapse;
+}
+
+th,td{
+  padding:10px;
+  border-bottom:1px solid #000;
+  text-align:center;
+}
+</style>
+
+</head>
+<body>
+
+<div class="card">
+  <h2>📌 Manajemen Mahasiswa</h2>
+
+  <!-- Form input -->
+  <div class="form-group">
+    <input type="text" id="nim" placeholder="NIM">
+    <input type="text" id="nama" placeholder="Nama Lengkap">
+  </div>
+
+  <div class="form-group">
+    <input type="text" id="alamat" placeholder="Alamat">
+  </div>
+
+  <div class="form-group">
+    <select id="jk">
+      <option value="">-- Pilih Jenis Kelamin --</option>
+      <option>Laki-laki</option>
+      <option>Perempuan</option>
+    </select>
+    <input type="password" id="password" placeholder="Password">
+  </div>
+
+  <!-- Tombol simpan -->
+  <button onclick="simpanData()">💾 Simpan Data</button>
+
+  <hr>
+
+  <!-- Search -->
+  <input type="text" id="search" class="search" placeholder="🔍 Cari NIM / Nama" onkeyup="tampilData()">
+
+  <h3>📄 Data Mahasiswa</h3>
+
+  <!-- Tabel -->
+  <table>
+    <thead>
+      <tr>
+        <th>No</th>
+        <th>NIM</th>
+        <th>Nama</th>
+        <th>JK</th>
+        <th>Aksi</th>
+      </tr>
+    </thead>
+    <tbody id="tabelData"></tbody>
+  </table>
+</div>
+
+<script>
+// Ambil data dari localStorage
+function getData(){
+  return JSON.parse(localStorage.getItem("mahasiswa")) || [];
+}
+
+// Simpan data
+function simpanData(){
+  let nim = document.getElementById("nim").value;
+  let nama = document.getElementById("nama").value;
+  let jk = document.getElementById("jk").value;
+
+  // Validasi
+  if(nim=="" || nama==""){
+    alert("Data belum lengkap!");
+    return;
+  }
+
+  // Ambil data lama
+  let data = getData();
+
+  // Tambah data baru
+  data.push({nim,nama,jk});
+
+  // Simpan ke localStorage
+  localStorage.setItem("mahasiswa", JSON.stringify(data));
+
+  // Reset input
+  document.getElementById("nim").value="";
+  document.getElementById("nama").value="";
+
+  // Tampilkan ulang
+  tampilData();
+}
+
+// Hapus data
+function hapusData(index){
+  let data = getData();
+  data.splice(index,1);
+  localStorage.setItem("mahasiswa", JSON.stringify(data));
+  tampilData();
+}
+
+// Tampilkan data ke tabel
+function tampilData(){
+  let data = getData();
+  let cari = document.getElementById("search").value.toLowerCase();
+  let html = "";
+
+  data.forEach((item,i)=>{
+    // Filter search
+    if(item.nim.includes(cari) || item.nama.toLowerCase().includes(cari)){
+      html += `
+      <tr>
+        <td>${i+1}</td>
+        <td>${item.nim}</td>
+        <td>${item.nama}</td>
+        <td>${item.jk}</td>
+        <td><button onclick="hapusData(${i})">Hapus</button></td>
+      </tr>`;
+    }
+  });
+
+  document.getElementById("tabelData").innerHTML = html;
+}
+
+// Load data saat pertama buka
+tampilData();
+</script>
+
+</body>
+</html>
